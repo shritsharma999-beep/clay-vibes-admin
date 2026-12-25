@@ -244,7 +244,7 @@ export function CombosTab() {
                   <span className="text-xl font-bold text-[#7B5CFA] shrink-0">+</span>
 
                   <div className="flex flex-col items-center gap-1 w-20 sm:w-24 shrink-0 text-center">
-                    <div className="w-16 h-16 rounded-lg overflow-hidden bg-white border border-[#E0D7FE]">
+                    <div className="relative w-16 h-16 rounded-lg overflow-hidden bg-white border-2 border-[#15803D]/70">
                       {prodB && (
                         <SafeImage
                           src={prodB.primaryImage}
@@ -252,6 +252,9 @@ export function CombosTab() {
                           className="w-full h-full object-cover"
                         />
                       )}
+                      <span className="absolute top-0.5 right-0.5 px-1.5 py-0.5 rounded-full bg-[#15803D] text-white text-[8px] font-extrabold uppercase leading-none">
+                        FREE
+                      </span>
                     </div>
                     <span className="text-[10px] font-semibold text-[#1D0B3B] line-clamp-1 w-full">
                       {prodB?.title ?? 'Missing'}
