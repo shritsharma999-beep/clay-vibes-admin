@@ -102,10 +102,10 @@ export function CombosTab() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 className="font-serif text-3xl font-bold text-[#1D0B3B]">
-            Combos
+            Buy 1 Get 1 Free
           </h2>
           <p className="text-sm text-[#1D0B3B]/65 mt-0.5">
-            Pair any 2 products together at one special discounted combo price.
+            Pair any 2 products together for a Buy 1 Get 1 Free offer price.
           </p>
         </div>
 
@@ -116,7 +116,7 @@ export function CombosTab() {
           className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1D0B3B] text-white text-xs font-bold hover:bg-[#3B1785] transition-colors self-start sm:self-auto cursor-pointer disabled:opacity-50"
         >
           <Plus className="w-4 h-4" />
-          <span>Create Combo</span>
+          <span>Create BOGO Offer</span>
         </button>
       </div>
 
@@ -301,8 +301,8 @@ export function CombosTab() {
 
               <h3 className="font-serif text-2xl font-bold text-[#1D0B3B]">
                 {combos.some((c) => c.id === editor.id)
-                  ? 'Edit Combo'
-                  : 'Create Combo'}
+                  ? 'Edit BOGO Offer'
+                  : 'Create BOGO Offer'}
               </h3>
               <p className="text-xs text-[#1D0B3B]/65 mt-0.5">
                 Pick 2 products and set one special discounted combo price.

@@ -44,7 +44,7 @@ const NAV_ITEMS: Array<{
   { id: 'categories', label: 'Categories', Icon: FolderTree },
   { id: 'offers', label: 'Offers', Icon: Percent },
   { id: 'pick-any', label: 'Pick Any', Icon: PackageCheck },
-  { id: 'combos', label: 'Combos', Icon: Layers },
+  { id: 'combos', label: 'Buy 1 Get 1', Icon: Layers },
   { id: 'homepage', label: 'Homepage Editor', Icon: LayoutTemplate },
 ];
 
