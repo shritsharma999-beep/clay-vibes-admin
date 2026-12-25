@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { Check, Edit3, Plus, Tag, Trash2, X } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import { isComboOffer } from '../../utils/combos';
+import { isSectionMetaOffer } from '../../utils/sectionMeta';
 import { SmoothCheckIcon, SmoothSaveButton } from './SmoothSaveButton';
 import type { StoreOffer } from '../../types/store';
 
@@ -102,7 +103,7 @@ export function OffersTab() {
       )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {offers.filter((offer) => !isComboOffer(offer)).map((offer) => {
+        {offers.filter((offer) => !isComboOffer(offer) && !isSectionMetaOffer(offer)).map((offer) => {
           const targetLabel =
             offer.targetType === 'all'
               ? 'All Storefront Vessels'

@@ -18,6 +18,7 @@ import type { AdminTabId } from '../types/store';
 import { isAdminAuthenticated, signOutAdmin } from '../lib/supabase';
 import { getBuildBoxProductIds } from '../utils/buildBoxProducts';
 import { isComboOffer, parseComboOffers } from '../utils/combos';
+import { isSectionMetaOffer } from '../utils/sectionMeta';
 import type { PageRoute } from '../utils/router';
 import { AdminLoginScreen } from './admin/AdminLoginScreen';
 import { AdminPasswordResetScreen } from './admin/AdminPasswordResetScreen';
@@ -149,7 +150,7 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
     orders: orders.length,
     inventory: products.length,
     categories: categories.length,
-    offers: offers.filter((o) => o.active && !isComboOffer(o)).length,
+    offers: offers.filter((o) => o.active && !isComboOffer(o) && !isSectionMetaOffer(o)).length,
     'pick-any': getBuildBoxProductIds(homepageSettings.buildBoxProductIds, products).length,
     combos: parseComboOffers(offers).length,
     homepage: null,

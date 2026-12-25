@@ -9,6 +9,7 @@ import {
   parseBuildBoxOffer,
 } from '../../utils/buildBoxProducts';
 import { SafeImage } from '../SafeImage';
+import { SectionAppearanceCard } from './SectionAppearanceCard';
 import { SmoothCheckIcon, SmoothSaveButton } from './SmoothSaveButton';
 
 export function PickAnyTab() {
@@ -118,7 +119,8 @@ export function PickAnyTab() {
   };
 
   return (
-    <form onSubmit={handleSave} className="space-y-6 animate-tab-blur-slide">
+    <div className="space-y-6 animate-tab-blur-slide">
+    <form onSubmit={handleSave} className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="font-serif text-3xl font-bold text-[#1D0B3B]">
@@ -360,5 +362,14 @@ export function PickAnyTab() {
         </p>
       </div>
     </form>
+
+    <SectionAppearanceCard
+      sectionKey="pick-any"
+      heading="Pick Any Shortcut Icon & Banners"
+      defaultIconImage="/assets/build-your-box.png"
+      badgePlaceholder={`${buildBoxOffer.quantity} ₹${buildBoxOffer.price.toLocaleString('en-IN')}`}
+      titlePlaceholder={`Pick Any ${buildBoxOffer.quantity} ₹${buildBoxOffer.price.toLocaleString('en-IN')}`}
+    />
+    </div>
   );
 }

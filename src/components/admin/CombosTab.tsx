@@ -9,6 +9,7 @@ import {
 } from '../../utils/combos';
 import { formatINR } from '../../utils/storeLogic';
 import { SafeImage } from '../SafeImage';
+import { SectionAppearanceCard } from './SectionAppearanceCard';
 import { SmoothCheckIcon, SmoothSaveButton } from './SmoothSaveButton';
 
 export function CombosTab() {
@@ -129,6 +130,17 @@ export function CombosTab() {
           <span>{toast}</span>
         </div>
       )}
+
+      <SectionAppearanceCard
+        sectionKey="bogo"
+        heading="Buy 1 Get 1 Shortcut Icon & Banners"
+        defaultIconImage={
+          products.find((p) => p.id === combos[0]?.productAId)?.primaryImage ||
+          '/assets/build-your-box.png'
+        }
+        badgePlaceholder="BOGO Free"
+        titlePlaceholder="Buy 1 Get 1 Free"
+      />
 
       {error && !editor && (
         <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800">
