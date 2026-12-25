@@ -8,6 +8,7 @@ import {
   LayoutTemplate,
   LogOut,
   Menu,
+  MessageSquareQuote,
   PackageCheck,
   Percent,
   Users,
@@ -18,6 +19,7 @@ import type { AdminTabId } from '../types/store';
 import { isAdminAuthenticated, signOutAdmin } from '../lib/supabase';
 import { getBuildBoxProductIds } from '../utils/buildBoxProducts';
 import { isComboOffer, parseComboOffers } from '../utils/combos';
+import { isReviewOffer, parseReviewsFromOffers } from '../utils/reviews';
 import { isSectionMetaOffer } from '../utils/sectionMeta';
 import type { PageRoute } from '../utils/router';
 import { AdminLoginScreen } from './admin/AdminLoginScreen';
@@ -29,6 +31,7 @@ import { InventoryTab } from './admin/InventoryTab';
 import { OffersTab } from './admin/OffersTab';
 import { OrdersClientsTab } from './admin/OrdersClientsTab';
 import { PickAnyTab } from './admin/PickAnyTab';
+import { ReviewsTab } from './admin/ReviewsTab';
 import { SupabaseSetupModal } from './admin/SupabaseSetupModal';
 
 interface AdminPageProps {
@@ -46,6 +49,7 @@ const NAV_ITEMS: Array<{
   { id: 'offers', label: 'Offers', Icon: Percent },
   { id: 'pick-any', label: 'Pick Any', Icon: PackageCheck },
   { id: 'combos', label: 'Buy 1 Get 1', Icon: Layers },
+  { id: 'reviews', label: 'Reviews', Icon: MessageSquareQuote },
   { id: 'homepage', label: 'Homepage Editor', Icon: LayoutTemplate },
 ];
 
@@ -150,9 +154,16 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
     orders: orders.length,
     inventory: products.length,
     categories: categories.length,
-    offers: offers.filter((o) => o.active && !isComboOffer(o) && !isSectionMetaOffer(o)).length,
+    offers: offers.filter(
+      (o) =>
+        o.active &&
+        !isComboOffer(o) &&
+        !isSectionMetaOffer(o) &&
+        !isReviewOffer(o)
+    ).length,
     'pick-any': getBuildBoxProductIds(homepageSettings.buildBoxProductIds, products).length,
     combos: parseComboOffers(offers).length,
+    reviews: parseReviewsFromOffers(offers).length,
     homepage: null,
   };
 
@@ -309,6 +320,7 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
         {activeTab === 'offers' && <OffersTab />}
         {activeTab === 'pick-any' && <PickAnyTab />}
         {activeTab === 'combos' && <CombosTab />}
+        {activeTab === 'reviews' && <ReviewsTab />}
         {activeTab === 'homepage' && <HomepageEditorTab />}
       </main>
 
