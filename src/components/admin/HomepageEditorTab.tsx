@@ -19,6 +19,7 @@ import {
   parseBuildBoxOffer,
 } from '../../utils/buildBoxProducts';
 import { SafeImage } from '../SafeImage';
+import { ImageCropModal } from './ImageCropModal';
 import { SmoothCheckIcon, SmoothSaveButton } from './SmoothSaveButton';
 
 export function HomepageEditorTab() {
@@ -28,6 +29,11 @@ export function HomepageEditorTab() {
   const [uploadingKey, setUploadingKey] = useState<string | null>(null);
   const [savedMsg, setSavedMsg] = useState('');
   const [uploadError, setUploadError] = useState('');
+  const [pendingBannerCrop, setPendingBannerCrop] = useState<{
+    file: File;
+    slideIdx: number;
+    imgIdx?: number;
+  } | null>(null);
   const [slideCategoryFilters, setSlideCategoryFilters] = useState<
     Record<string, string>
   >({});
@@ -854,12 +860,13 @@ export function HomepageEditorTab() {
                       type="file"
                       accept="image/*"
                       className="sr-only"
-                      onChange={(e) =>
-                        void handleSlideBackgroundUpload(
-                          sIdx,
-                          e.target.files?.[0]
-                        )
-                      }
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) {
+                          setPendingBannerCrop({ file, slideIdx: sIdx });
+                        }
+                        e.target.value = '';
+                      }}
                     />
                   </label>
 
@@ -1053,13 +1060,17 @@ export function HomepageEditorTab() {
                             type="file"
                             accept="image/*"
                             className="sr-only"
-                            onChange={(e) =>
-                              void handleSlideImageUpload(
-                                sIdx,
-                                iIdx,
-                                e.target.files?.[0]
-                              )
-                            }
+                            onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              if (file) {
+                                setPendingBannerCrop({
+                                  file,
+                                  slideIdx: sIdx,
+                                  imgIdx: iIdx,
+                                });
+                              }
+                              e.target.value = '';
+                            }}
                           />
                         </label>
                       </div>
@@ -1113,6 +1124,38 @@ export function HomepageEditorTab() {
           })}
         </div>
       </div>
+      {pendingBannerCrop && (
+        <ImageCropModal
+          file={pendingBannerCrop.file}
+          defaultRatio={
+            typeof pendingBannerCrop.imgIdx === 'number' ? 1 : 16 / 9
+          }
+          title={
+            typeof pendingBannerCrop.imgIdx === 'number'
+              ? 'Crop Slide Image'
+              : 'Crop & Adjust Banner Ratio'
+          }
+          onCancel={() => setPendingBannerCrop(null)}
+          onConfirm={(croppedFile) => {
+            const { slideIdx, imgIdx } = pendingBannerCrop;
+            setPendingBannerCrop(null);
+            if (typeof imgIdx === 'number') {
+              void handleSlideImageUpload(slideIdx, imgIdx, croppedFile);
+            } else {
+              void handleSlideBackgroundUpload(slideIdx, croppedFile);
+            }
+          }}
+          onUseOriginal={() => {
+            const { file, slideIdx, imgIdx } = pendingBannerCrop;
+            setPendingBannerCrop(null);
+            if (typeof imgIdx === 'number') {
+              void handleSlideImageUpload(slideIdx, imgIdx, file);
+            } else {
+              void handleSlideBackgroundUpload(slideIdx, file);
+            }
+          }}
+        />
+      )}
     </form>
   );
 }

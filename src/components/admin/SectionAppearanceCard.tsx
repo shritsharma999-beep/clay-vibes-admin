@@ -9,6 +9,7 @@ import {
   type SpecialSectionMeta,
 } from '../../utils/sectionMeta';
 import { SafeImage } from '../SafeImage';
+import { ImageCropModal } from './ImageCropModal';
 import { SmoothSaveButton } from './SmoothSaveButton';
 
 interface SectionAppearanceCardProps {
@@ -33,6 +34,10 @@ export function SectionAppearanceCard({
   const [uploading, setUploading] = useState<'icon' | 'banner' | null>(null);
   const [errorMsg, setErrorMsg] = useState('');
   const [justSaved, setJustSaved] = useState(false);
+  const [pendingCrop, setPendingCrop] = useState<{
+    file: File;
+    kind: 'icon' | 'banner';
+  } | null>(null);
 
   // Sync only when offers list changes externally (keep local typing uninterrupted)
   const storedJson = offers.find(
@@ -73,6 +78,17 @@ export function SectionAppearanceCard({
       setErrorMsg(err instanceof Error ? err.message : 'Banner upload failed.');
     } finally {
       setUploading(null);
+    }
+  };
+
+  const handleConfirmCrop = (croppedFile: File) => {
+    if (!pendingCrop) return;
+    const { kind } = pendingCrop;
+    setPendingCrop(null);
+    if (kind === 'icon') {
+      void handleUploadIcon(croppedFile);
+    } else {
+      void handleUploadBanner(croppedFile);
     }
   };
 
@@ -147,7 +163,8 @@ export function SectionAppearanceCard({
                 className="hidden"
                 disabled={uploading !== null}
                 onChange={(e) => {
-                  void handleUploadIcon(e.target.files?.[0]);
+                  const file = e.target.files?.[0];
+                  if (file) setPendingCrop({ file, kind: 'icon' });
                   e.target.value = '';
                 }}
               />
@@ -222,7 +239,8 @@ export function SectionAppearanceCard({
               className="hidden"
               disabled={uploading !== null}
               onChange={(e) => {
-                void handleUploadBanner(e.target.files?.[0]);
+                const file = e.target.files?.[0];
+                if (file) setPendingCrop({ file, kind: 'banner' });
                 e.target.value = '';
               }}
             />
@@ -258,6 +276,29 @@ export function SectionAppearanceCard({
           </div>
         )}
       </div>
+
+      {pendingCrop && (
+        <ImageCropModal
+          file={pendingCrop.file}
+          defaultRatio={pendingCrop.kind === 'icon' ? 1 : 16 / 9}
+          title={
+            pendingCrop.kind === 'icon'
+              ? 'Crop Shortcut Icon'
+              : 'Crop & Adjust Banner Ratio'
+          }
+          onCancel={() => setPendingCrop(null)}
+          onConfirm={handleConfirmCrop}
+          onUseOriginal={() => {
+            const { file, kind } = pendingCrop;
+            setPendingCrop(null);
+            if (kind === 'icon') {
+              void handleUploadIcon(file);
+            } else {
+              void handleUploadBanner(file);
+            }
+          }}
+        />
+      )}
     </form>
   );
 }
