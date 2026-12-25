@@ -22,7 +22,7 @@ export function parseBuildBoxOffer(badgeText?: string | null): BuildBoxOfferConf
       price: DEFAULT_BUILD_BOX_PRICE,
     };
   }
-  const match = raw.match(/(\d+)\s*(?:@|for|at|in)\s*₹?\s*([\d,]+)/i);
+  const match = raw.match(/(\d+)\s*(?:@|for|at|in|·|-|\s)\s*₹?\s*([\d,]+)/i);
   if (match) {
     const qty = Math.max(1, Math.min(20, Number.parseInt(match[1], 10)));
     const price = Math.max(1, Number.parseInt(match[2].replace(/,/g, ''), 10));
@@ -45,7 +45,7 @@ export function formatBuildBoxBadgeText(quantity: number, price: number): string
     1,
     Math.round(Number(price)) || DEFAULT_BUILD_BOX_PRICE
   );
-  return `${safeQty}@₹${safePrice.toLocaleString('en-IN')}`;
+  return `${safeQty} · ₹${safePrice.toLocaleString('en-IN')}`;
 }
 
 export function getBuildBoxProductIds(

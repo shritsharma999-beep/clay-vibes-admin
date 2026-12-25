@@ -274,16 +274,22 @@ export function OffersTab() {
                   </label>
                   <input
                     id="offer-pct"
-                    type="number"
-                    min={0}
-                    max={90}
-                    value={editor.discountPercent}
-                    onChange={(e) =>
+                    type="text"
+                    inputMode="numeric"
+                    placeholder="0"
+                    value={editor.discountPercent === 0 ? '' : String(editor.discountPercent)}
+                    onChange={(e) => {
+                      const digits = e.target.value
+                        .replace(/\D/g, '')
+                        .replace(/^0+(?=\d)/, '');
+                      const nextPct = digits
+                        ? Math.min(90, Math.max(0, Number(digits)))
+                        : 0;
                       setEditor({
                         ...editor,
-                        discountPercent: Math.max(0, Number(e.target.value)),
-                      })
-                    }
+                        discountPercent: nextPct,
+                      });
+                    }}
                     className="w-full px-3 py-2 rounded-xl bg-[#F8F5FF] border border-[#C6B8FF] text-sm tabular-nums"
                   />
                 </div>

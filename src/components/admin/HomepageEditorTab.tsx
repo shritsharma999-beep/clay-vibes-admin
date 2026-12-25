@@ -40,9 +40,18 @@ export function HomepageEditorTab() {
     products
   );
   const buildBoxOffer = parseBuildBoxOffer(draft.buildBoxBadgeText);
+  const [pickQtyInput, setPickQtyInput] = useState<string>(
+    String(buildBoxOffer.quantity)
+  );
+  const [pickPriceInput, setPickPriceInput] = useState<string>(
+    String(buildBoxOffer.price)
+  );
 
   useEffect(() => {
     setDraft(homepageSettings);
+    const parsed = parseBuildBoxOffer(homepageSettings.buildBoxBadgeText);
+    setPickQtyInput(String(parsed.quantity));
+    setPickPriceInput(String(parsed.price));
   }, [homepageSettings]);
 
   const handleSaveHomepage = async (e: React.FormEvent) => {
@@ -408,13 +417,13 @@ export function HomepageEditorTab() {
             <span className="w-10 h-10 rounded-lg overflow-hidden bg-[#DCFCE7] shrink-0">
               <SafeImage
                 src="/assets/build-your-box.png"
-                alt={`Pick Any ${buildBoxOffer.quantity} @ ₹${buildBoxOffer.price.toLocaleString('en-IN')}`}
+                alt={`Pick Any ${buildBoxOffer.quantity} ₹${buildBoxOffer.price.toLocaleString('en-IN')}`}
                 className="w-full h-full object-cover object-center"
               />
             </span>
             <span className="flex-1 min-w-0">
               <span className="block font-bold text-[#1D0B3B] truncate">
-                Pick Any {buildBoxOffer.quantity} @ ₹{buildBoxOffer.price.toLocaleString('en-IN')}
+                Pick Any {buildBoxOffer.quantity} ₹{buildBoxOffer.price.toLocaleString('en-IN')}
               </span>
               <span className="block text-[10px] text-[#166534] font-semibold">
                 Special Offer Shortcut
@@ -521,7 +530,7 @@ export function HomepageEditorTab() {
             </p>
           </div>
           <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#DCFCE7] text-[#166534] text-xs font-extrabold whitespace-nowrap">
-            Live Preview: Pick Any {buildBoxOffer.quantity} @ ₹
+            Live Preview: Pick Any {buildBoxOffer.quantity} · ₹
             {buildBoxOffer.price.toLocaleString('en-IN')}
           </span>
         </div>
@@ -536,19 +545,33 @@ export function HomepageEditorTab() {
             </label>
             <input
               id="pick-any-quantity"
-              type="number"
-              min={1}
-              max={20}
-              value={buildBoxOffer.quantity}
+              type="text"
+              inputMode="numeric"
+              placeholder="e.g. 3"
+              value={pickQtyInput}
               onChange={(e) => {
-                const nextQty = Math.max(
-                  1,
-                  Math.min(20, Number.parseInt(e.target.value, 10) || 1)
-                );
+                const digits = e.target.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+                setPickQtyInput(digits);
+                if (digits !== '') {
+                  const parsed = Math.min(20, Math.max(1, Number(digits)));
+                  setDraft((prev) => ({
+                    ...prev,
+                    buildBoxBadgeText: formatBuildBoxBadgeText(
+                      parsed,
+                      buildBoxOffer.price
+                    ),
+                  }));
+                }
+              }}
+              onBlur={() => {
+                const finalQty = pickQtyInput
+                  ? Math.min(20, Math.max(1, Number(pickQtyInput)))
+                  : buildBoxOffer.quantity;
+                setPickQtyInput(String(finalQty));
                 setDraft((prev) => ({
                   ...prev,
                   buildBoxBadgeText: formatBuildBoxBadgeText(
-                    nextQty,
+                    finalQty,
                     buildBoxOffer.price
                   ),
                 }));
@@ -569,20 +592,34 @@ export function HomepageEditorTab() {
             </label>
             <input
               id="pick-any-price"
-              type="number"
-              min={1}
-              step={1}
-              value={buildBoxOffer.price}
+              type="text"
+              inputMode="numeric"
+              placeholder="e.g. 999"
+              value={pickPriceInput}
               onChange={(e) => {
-                const nextPrice = Math.max(
-                  1,
-                  Number.parseInt(e.target.value, 10) || 1
-                );
+                const digits = e.target.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+                setPickPriceInput(digits);
+                if (digits !== '') {
+                  const parsed = Math.max(1, Number(digits));
+                  setDraft((prev) => ({
+                    ...prev,
+                    buildBoxBadgeText: formatBuildBoxBadgeText(
+                      buildBoxOffer.quantity,
+                      parsed
+                    ),
+                  }));
+                }
+              }}
+              onBlur={() => {
+                const finalPrice = pickPriceInput
+                  ? Math.max(1, Number(pickPriceInput))
+                  : buildBoxOffer.price;
+                setPickPriceInput(String(finalPrice));
                 setDraft((prev) => ({
                   ...prev,
                   buildBoxBadgeText: formatBuildBoxBadgeText(
                     buildBoxOffer.quantity,
-                    nextPrice
+                    finalPrice
                   ),
                 }));
               }}
@@ -596,7 +633,7 @@ export function HomepageEditorTab() {
 
         <p className="text-[11px] text-[#166534] font-medium">
           Click &ldquo;Save Homepage Changes&rdquo; below to publish your new Pick Any{' '}
-          {buildBoxOffer.quantity} @ ₹{buildBoxOffer.price.toLocaleString('en-IN')}{' '}
+          {buildBoxOffer.quantity} · ₹{buildBoxOffer.price.toLocaleString('en-IN')}{' '}
           offer live to the storefront.
         </p>
       </div>
