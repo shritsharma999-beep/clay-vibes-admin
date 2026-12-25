@@ -530,7 +530,7 @@ export function HomepageEditorTab() {
             </p>
           </div>
           <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#DCFCE7] text-[#166534] text-xs font-extrabold whitespace-nowrap">
-            Live Preview: Pick Any {buildBoxOffer.quantity} · ₹
+            Live Preview: Pick Any {buildBoxOffer.quantity} ₹
             {buildBoxOffer.price.toLocaleString('en-IN')}
           </span>
         </div>
@@ -633,7 +633,7 @@ export function HomepageEditorTab() {
 
         <p className="text-[11px] text-[#166534] font-medium">
           Click &ldquo;Save Homepage Changes&rdquo; below to publish your new Pick Any{' '}
-          {buildBoxOffer.quantity} · ₹{buildBoxOffer.price.toLocaleString('en-IN')}{' '}
+          {buildBoxOffer.quantity} ₹{buildBoxOffer.price.toLocaleString('en-IN')}{' '}
           offer live to the storefront.
         </p>
       </div>

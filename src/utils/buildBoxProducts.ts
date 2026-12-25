@@ -45,7 +45,7 @@ export function formatBuildBoxBadgeText(quantity: number, price: number): string
     1,
     Math.round(Number(price)) || DEFAULT_BUILD_BOX_PRICE
   );
-  return `${safeQty} · ₹${safePrice.toLocaleString('en-IN')}`;
+  return `${safeQty} ₹${safePrice.toLocaleString('en-IN')}`;
 }
 
 export function getBuildBoxProductIds(
