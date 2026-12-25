@@ -117,7 +117,7 @@ export function CombosTab() {
           className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1D0B3B] text-white text-xs font-bold hover:bg-[#3B1785] transition-colors self-start sm:self-auto cursor-pointer disabled:opacity-50"
         >
           <Plus className="w-4 h-4" />
-          <span>Create BOGO Offer</span>
+          <span>Create Offer</span>
         </button>
       </div>
 
@@ -135,7 +135,7 @@ export function CombosTab() {
         sectionKey="bogo"
         heading="Buy 1 Get 1 Shortcut Icon & Banners"
         defaultIconImage="/assets/sale-purple-icon.jpg"
-        badgePlaceholder="BOGO Free"
+        badgePlaceholder="1 + 1 Free"
         titlePlaceholder="Buy 1 Get 1 Free"
       />
 
@@ -313,8 +313,8 @@ export function CombosTab() {
 
               <h3 className="font-serif text-2xl font-bold text-[#1D0B3B]">
                 {combos.some((c) => c.id === editor.id)
-                  ? 'Edit BOGO Offer'
-                  : 'Create BOGO Offer'}
+                  ? 'Edit Offer'
+                  : 'Create Offer'}
               </h3>
               <p className="text-xs text-[#1D0B3B]/65 mt-0.5">
                 Pick 2 products and set one special discounted combo price.
