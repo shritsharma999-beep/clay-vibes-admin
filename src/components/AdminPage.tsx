@@ -7,6 +7,7 @@ import {
   LayoutTemplate,
   LogOut,
   Menu,
+  PackageCheck,
   Percent,
   Users,
   X,
@@ -14,6 +15,7 @@ import {
 import { useStore } from '../context/StoreContext';
 import type { AdminTabId } from '../types/store';
 import { isAdminAuthenticated, signOutAdmin } from '../lib/supabase';
+import { getBuildBoxProductIds } from '../utils/buildBoxProducts';
 import type { PageRoute } from '../utils/router';
 import { AdminLoginScreen } from './admin/AdminLoginScreen';
 import { AdminPasswordResetScreen } from './admin/AdminPasswordResetScreen';
@@ -22,6 +24,7 @@ import { HomepageEditorTab } from './admin/HomepageEditorTab';
 import { InventoryTab } from './admin/InventoryTab';
 import { OffersTab } from './admin/OffersTab';
 import { OrdersClientsTab } from './admin/OrdersClientsTab';
+import { PickAnyTab } from './admin/PickAnyTab';
 import { SupabaseSetupModal } from './admin/SupabaseSetupModal';
 
 interface AdminPageProps {
@@ -37,6 +40,7 @@ const NAV_ITEMS: Array<{
   { id: 'inventory', label: 'Inventory', Icon: Boxes },
   { id: 'categories', label: 'Categories', Icon: FolderTree },
   { id: 'offers', label: 'Offers', Icon: Percent },
+  { id: 'pick-any', label: 'Pick Any', Icon: PackageCheck },
   { id: 'homepage', label: 'Homepage Editor', Icon: LayoutTemplate },
 ];
 
@@ -47,6 +51,7 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
     products,
     categories,
     offers,
+    homepageSettings,
     refreshFromSupabase,
   } = useStore();
   const [authenticated, setAuthenticated] = useState(false);
@@ -141,6 +146,7 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
     inventory: products.length,
     categories: categories.length,
     offers: offers.filter((o) => o.active).length,
+    'pick-any': getBuildBoxProductIds(homepageSettings.buildBoxProductIds, products).length,
     homepage: null,
   };
 
@@ -295,6 +301,7 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
         {activeTab === 'inventory' && <InventoryTab />}
         {activeTab === 'categories' && <CategoriesTab />}
         {activeTab === 'offers' && <OffersTab />}
+        {activeTab === 'pick-any' && <PickAnyTab />}
         {activeTab === 'homepage' && <HomepageEditorTab />}
       </main>
 

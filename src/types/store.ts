@@ -56,6 +56,7 @@ export type AdminTabId =
   | 'inventory'
   | 'categories'
   | 'offers'
+  | 'pick-any'
   | 'homepage';
 
 const IMG_HERO_ATELIER = '/src/assets/images/hero_clay_atelier_1797445434846.jpg';
@@ -129,7 +130,7 @@ export const DEFAULT_HOMEPAGE_SETTINGS: HomepageSettings = {
   showPick3Shortcut: true,
   buildBoxProductIds: [],
   buildBoxBadgeText: '3@₹999',
-  promoBannerTitle: 'Build Your Own 3-Vessel Honeycomb Gift Box',
+  promoBannerTitle: 'Build Your Own 3-Vessel Gift Box',
   promoBannerSubtitle: 'Bundle & Save',
   promoBannerImage: IMG_HERO_ATELIER,
   featuredProductIds: [
