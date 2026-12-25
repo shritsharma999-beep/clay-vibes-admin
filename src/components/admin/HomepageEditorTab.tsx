@@ -493,28 +493,6 @@ export function HomepageEditorTab() {
             ? ` · capped from ${categories.length} total categories`
             : ''}
         </p>
-
-        <div className="max-w-sm">
-          <label
-            htmlFor="build-box-shortcut-badge"
-            className="block text-xs font-semibold text-[#1D0B3B] mb-1"
-          >
-            Build Your Box badge
-          </label>
-          <input
-            id="build-box-shortcut-badge"
-            type="text"
-            value={draft.buildBoxBadgeText}
-            onChange={(e) =>
-              setDraft({ ...draft, buildBoxBadgeText: e.target.value })
-            }
-            placeholder="3@₹2,999"
-            className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F5FF] border border-[#C6B8FF] text-sm"
-          />
-          <p className="text-[11px] text-[#1D0B3B]/65 mt-1">
-            Leave blank to hide the badge.
-          </p>
-        </div>
       </div>
 
       {/* Separate Pick Any Offer Settings Section */}
