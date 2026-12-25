@@ -35,6 +35,7 @@ export function ImageCropModal({
   const [imageUrl, setImageUrl] = useState<string>('');
   const [naturalSize, setNaturalSize] = useState<{ w: number; h: number } | null>(null);
   const [ratio, setRatio] = useState<number>(defaultRatio);
+  const [originalRatio, setOriginalRatio] = useState<number | null>(null);
   const [zoom, setZoom] = useState<number>(1);
   const [offset, setOffset] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
@@ -92,25 +93,17 @@ export function ImageCropModal({
       const fw = Math.max(1, frameRect.width);
       const fh = Math.max(1, frameRect.height);
 
-      // Compute cover scale of image inside frame at zoom = 1
-      const baseScale = Math.max(fw / naturalSize.w, fh / naturalSize.h);
-      const effectiveScale = baseScale * zoom;
+      // Pixel-accurate mapping using actual rendered image rect vs frame rect
+      const imgRect = img.getBoundingClientRect();
+      const scaleX = naturalSize.w / Math.max(1, imgRect.width);
+      const scaleY = naturalSize.h / Math.max(1, imgRect.height);
 
-      // Displayed dimensions of image
-      const dispW = naturalSize.w * effectiveScale;
-      const dispH = naturalSize.h * effectiveScale;
+      const sx = Math.max(0, Math.min(naturalSize.w, (frameRect.left - imgRect.left) * scaleX));
+      const sy = Math.max(0, Math.min(naturalSize.h, (frameRect.top - imgRect.top) * scaleY));
+      const sw = Math.max(1, Math.min(naturalSize.w - sx, fw * scaleX));
+      const sh = Math.max(1, Math.min(naturalSize.h - sy, fh * scaleY));
 
-      // Top-left of displayed image relative to frame center
-      const imgLeft = (fw - dispW) / 2 + offset.x;
-      const imgTop = (fh - dispH) / 2 + offset.y;
-
-      // Map frame [0..fw, 0..fh] back into natural image coordinates
-      const sx = Math.max(0, Math.min(naturalSize.w, -imgLeft / effectiveScale));
-      const sy = Math.max(0, Math.min(naturalSize.h, -imgTop / effectiveScale));
-      const sw = Math.max(1, Math.min(naturalSize.w - sx, fw / effectiveScale));
-      const sh = Math.max(1, Math.min(naturalSize.h - sy, fh / effectiveScale));
-
-      const outWidth = Math.min(1600, Math.max(600, Math.round(fw * 2.5)));
+      const outWidth = Math.min(1800, Math.max(600, Math.round(sw)));
       const outHeight = Math.max(1, Math.round(outWidth / ratio));
 
       const canvas = document.createElement('canvas');
@@ -181,8 +174,23 @@ export function ImageCropModal({
           <span className="text-[11px] font-bold text-[#1D0B3B]/65 mr-1">
             Ratio:
           </span>
+          {originalRatio !== null && (
+            <button
+              type="button"
+              onClick={() => setRatio(originalRatio)}
+              className={`px-3 py-1.5 rounded-full text-[11px] font-bold border transition-colors cursor-pointer ${
+                Math.abs(ratio - originalRatio) < 0.02
+                  ? 'bg-[#3B1785] border-[#3B1785] text-white'
+                  : 'bg-[#F8F5FF] border-[#C6B8FF] text-[#1D0B3B] hover:border-[#3B1785]'
+              }`}
+            >
+              Original
+            </button>
+          )}
           {BANNER_RATIO_PRESETS.map((preset) => {
-            const active = Math.abs(ratio - preset.value) < 0.02;
+            const isOriginal =
+              originalRatio !== null && Math.abs(originalRatio - preset.value) < 0.02;
+            const active = !isOriginal && Math.abs(ratio - preset.value) < 0.02;
             return (
               <button
                 key={preset.label}
@@ -221,15 +229,21 @@ export function ImageCropModal({
                 draggable={false}
                 onLoad={(e) => {
                   const target = e.currentTarget;
-                  setNaturalSize({
-                    w: target.naturalWidth,
-                    h: target.naturalHeight,
-                  });
+                  const nw = target.naturalWidth;
+                  const nh = target.naturalHeight;
+                  setNaturalSize({ w: nw, h: nh });
+                  if (nw > 0 && nh > 0) {
+                    const natRatio = nw / nh;
+                    setOriginalRatio(natRatio);
+                    setRatio(natRatio);
+                    setOffset({ x: 0, y: 0 });
+                    setZoom(1);
+                  }
                 }}
                 style={{
                   transform: `translate(calc(-50% + ${offset.x}px), calc(-50% + ${offset.y}px)) scale(${zoom})`,
                 }}
-                className="absolute top-1/2 left-1/2 min-w-full min-h-full w-auto h-auto max-w-none max-h-none object-cover pointer-events-none"
+                className="absolute top-1/2 left-1/2 w-full h-full object-contain pointer-events-none"
               />
             )}
 
