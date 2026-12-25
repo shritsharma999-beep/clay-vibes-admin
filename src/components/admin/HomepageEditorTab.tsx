@@ -19,6 +19,7 @@ import {
   parseBuildBoxOffer,
 } from '../../utils/buildBoxProducts';
 import { SafeImage } from '../SafeImage';
+import { SmoothCheckIcon, SmoothSaveButton } from './SmoothSaveButton';
 
 export function HomepageEditorTab() {
   const { homepageSettings, products, categories, updateHomepageSettings } =
@@ -340,31 +341,18 @@ export function HomepageEditorTab() {
           </p>
         </div>
 
-        <button
-          type="submit"
-          className={`inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-white text-xs font-semibold transition-all duration-200 self-start sm:self-auto cursor-pointer ${
-            savedMsg
-              ? 'bg-[#15803D] animate-saved-heart-pop shadow-md shadow-[#15803D]/25'
-              : 'bg-[#1D0B3B] hover:bg-[#3B1785]'
-          }`}
-        >
-          {savedMsg ? (
-            <>
-              <Check className="w-4 h-4 animate-cart-tick-in" />
-              <span>Published Live!</span>
-            </>
-          ) : (
-            <>
-              <LayoutTemplate className="w-4 h-4" />
-              <span>Publish Homepage Changes</span>
-            </>
-          )}
-        </button>
+        <SmoothSaveButton
+          saved={Boolean(savedMsg)}
+          label="Publish Homepage Changes"
+          savedLabel="Published Live"
+          icon={<LayoutTemplate className="w-4 h-4" />}
+          className="px-6 py-2.5 rounded-full self-start sm:self-auto"
+        />
       </div>
 
       {savedMsg && (
-        <div className="rounded-xl bg-[#DCFCE7] border border-[#86EFAC] px-4 py-2.5 text-xs font-semibold text-[#166534] flex items-center gap-2 animate-fade-slide-up">
-          <Check className="w-4 h-4 shrink-0 animate-cart-tick-in" />
+        <div className="rounded-xl bg-[#DCFCE7] border border-[#86EFAC] px-4 py-2.5 text-xs font-semibold text-[#166534] flex items-center gap-2 animate-smooth-label-in">
+          <SmoothCheckIcon />
           <span>{savedMsg}</span>
         </div>
       )}

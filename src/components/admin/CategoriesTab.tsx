@@ -5,6 +5,7 @@ import { useStore } from '../../context/StoreContext';
 import type { CategoryTile } from '../../data/catalog';
 import { uploadStoreImage } from '../../lib/supabase';
 import { SafeImage } from '../SafeImage';
+import { SmoothCheckIcon, SmoothSaveButton } from './SmoothSaveButton';
 
 interface CategoryEditorState {
   isNew: boolean;
@@ -24,6 +25,7 @@ export function CategoriesTab() {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
   const [toast, setToast] = useState('');
+  const [justSaved, setJustSaved] = useState(false);
 
   const openNew = () => {
     setError('');
@@ -93,9 +95,13 @@ export function CategoriesTab() {
       return;
     }
 
-    setEditor(null);
+    setJustSaved(true);
     setToast(`Category "${cleanTitle}" updated on the live storefront.`);
-    window.setTimeout(() => setToast(''), 2500);
+    window.setTimeout(() => {
+      setJustSaved(false);
+      setEditor(null);
+    }, 950);
+    window.setTimeout(() => setToast(''), 3200);
   };
 
   return (
@@ -123,9 +129,9 @@ export function CategoriesTab() {
       {toast && (
         <div
           role="status"
-          className="rounded-xl bg-[#DCFCE7] border border-[#86EFAC] px-4 py-2.5 text-xs font-semibold text-[#166534] flex items-center gap-2 animate-fade-slide-up shadow-sm"
+          className="rounded-xl bg-[#DCFCE7] border border-[#86EFAC] px-4 py-2.5 text-xs font-semibold text-[#166534] flex items-center gap-2 animate-smooth-label-in shadow-sm"
         >
-          <Check className="w-4 h-4 shrink-0 animate-cart-tick-in" />
+          <SmoothCheckIcon />
           <span>{toast}</span>
         </div>
       )}
@@ -330,12 +336,12 @@ export function CategoriesTab() {
                 >
                   Cancel
                 </button>
-                <button
-                  type="submit"
-                  className="px-6 py-2 rounded-xl bg-[#1D0B3B] text-white text-xs font-semibold hover:bg-[#3B1785] cursor-pointer"
-                >
-                  Save Category
-                </button>
+                <SmoothSaveButton
+                  saved={justSaved}
+                  label="Save Category"
+                  savedLabel="Saved"
+                  className="px-6 py-2 rounded-xl"
+                />
               </div>
             </form>
           </div>

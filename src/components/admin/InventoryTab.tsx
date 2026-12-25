@@ -28,6 +28,7 @@ import {
 } from '../../utils/storeLogic';
 import { SafeImage } from '../SafeImage';
 import { CategoriesTab } from './CategoriesTab';
+import { SmoothCheckIcon, SmoothSaveButton } from './SmoothSaveButton';
 
 interface ProductEditorState {
   isNew: boolean;
@@ -116,6 +117,7 @@ export function InventoryTab() {
   const [uploadNotice, setUploadNotice] = useState('');
   const [formError, setFormError] = useState('');
   const [savedToast, setSavedToast] = useState('');
+  const [justSaved, setJustSaved] = useState(false);
   const [linkProductId, setLinkProductId] = useState('');
   const [linkLabel, setLinkLabel] = useState('');
 
@@ -450,7 +452,11 @@ export function InventoryTab() {
       );
       return;
     }
-    setEditor(null);
+    setJustSaved(true);
+    window.setTimeout(() => {
+      setJustSaved(false);
+      setEditor(null);
+    }, 950);
     if (nextProduct.images && nextProduct.images.length > 2 && isProductGalleryColumnMissing()) {
       setSavedToast(
         `Saved "${nextProduct.title}" (${nextProduct.images.length} images cached locally). To show images #3+ on all devices, run: alter table public.products add column if not exists gallery_images jsonb not null default '[]'::jsonb;`
@@ -501,9 +507,9 @@ export function InventoryTab() {
       {savedToast && (
         <div
           role="status"
-          className="rounded-xl bg-[#DCFCE7] border border-[#86EFAC] px-4 py-2.5 text-xs font-semibold text-[#166534] flex items-center gap-2 animate-fade-slide-up shadow-sm"
+          className="rounded-xl bg-[#DCFCE7] border border-[#86EFAC] px-4 py-2.5 text-xs font-semibold text-[#166534] flex items-center gap-2 animate-smooth-label-in shadow-sm"
         >
-          <Check className="w-4 h-4 shrink-0 animate-cart-tick-in" />
+          <SmoothCheckIcon />
           <span>{savedToast}</span>
         </div>
       )}
@@ -1330,12 +1336,12 @@ export function InventoryTab() {
                 >
                   Cancel
                 </button>
-                <button
-                  type="submit"
-                  className="px-7 py-2.5 rounded-xl bg-[#1D0B3B] text-white text-xs font-semibold hover:bg-[#3B1785] transition-colors cursor-pointer"
-                >
-                  {editor.isNew ? 'Create Product' : 'Save Changes'}
-                </button>
+                <SmoothSaveButton
+                  saved={justSaved}
+                  label={editor.isNew ? 'Create Product' : 'Save Changes'}
+                  savedLabel={editor.isNew ? 'Created' : 'Saved'}
+                  className="px-7 py-2.5 rounded-xl"
+                />
               </div>
             </form>
           </div>

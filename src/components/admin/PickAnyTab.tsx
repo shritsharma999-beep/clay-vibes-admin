@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Check, Eye, EyeOff, PackageCheck } from 'lucide-react';
+import { Eye, EyeOff, PackageCheck } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import type { HomepageSettings } from '../../types/store';
 import {
@@ -9,6 +9,7 @@ import {
   parseBuildBoxOffer,
 } from '../../utils/buildBoxProducts';
 import { SafeImage } from '../SafeImage';
+import { SmoothCheckIcon, SmoothSaveButton } from './SmoothSaveButton';
 
 export function PickAnyTab() {
   const { homepageSettings, products, updateHomepageSettings } = useStore();
@@ -152,35 +153,22 @@ export function PickAnyTab() {
             )}
           </button>
 
-          <button
-            type="submit"
-            className={`inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-white text-xs font-bold transition-all duration-200 cursor-pointer whitespace-nowrap ${
-              justSaved
-                ? 'bg-[#15803D] animate-saved-heart-pop shadow-md shadow-[#15803D]/25'
-                : 'bg-[#1D0B3B] hover:bg-[#3B1785]'
-            }`}
-          >
-            {justSaved ? (
-              <>
-                <Check className="w-4 h-4 animate-cart-tick-in" />
-                <span>Saved Live!</span>
-              </>
-            ) : (
-              <>
-                <PackageCheck className="w-4 h-4" />
-                <span>Save Pick Any Changes</span>
-              </>
-            )}
-          </button>
+          <SmoothSaveButton
+            saved={justSaved}
+            label="Save Pick Any Changes"
+            savedLabel="Saved Live"
+            icon={<PackageCheck className="w-4 h-4" />}
+            className="px-5 py-2.5 rounded-xl font-bold"
+          />
         </div>
       </div>
 
       {savedMsg && (
         <div
           role="status"
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#DCFCE7] border border-[#86EFAC] text-[#166534] text-xs font-semibold animate-fade-slide-up"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#DCFCE7] border border-[#86EFAC] text-[#166534] text-xs font-semibold animate-smooth-label-in"
         >
-          <Check className="w-4 h-4 animate-cart-tick-in" />
+          <SmoothCheckIcon />
           <span>{savedMsg}</span>
         </div>
       )}
