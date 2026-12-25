@@ -134,10 +134,7 @@ export function CombosTab() {
       <SectionAppearanceCard
         sectionKey="bogo"
         heading="Buy 1 Get 1 Shortcut Icon & Banners"
-        defaultIconImage={
-          products.find((p) => p.id === combos[0]?.productAId)?.primaryImage ||
-          '/assets/build-your-box.png'
-        }
+        defaultIconImage="/assets/sale-purple-icon.jpg"
         badgePlaceholder="BOGO Free"
         titlePlaceholder="Buy 1 Get 1 Free"
       />
