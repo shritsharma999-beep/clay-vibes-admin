@@ -13,8 +13,10 @@ import {
   MAX_CATEGORY_SHORTCUTS,
 } from '../../utils/categoryShortcuts';
 import {
+  formatBuildBoxBadgeText,
   getBuildBoxProductIds,
   MIN_BUILD_BOX_PRODUCTS,
+  parseBuildBoxOffer,
 } from '../../utils/buildBoxProducts';
 import { SafeImage } from '../SafeImage';
 
@@ -37,6 +39,7 @@ export function HomepageEditorTab() {
     draft.buildBoxProductIds,
     products
   );
+  const buildBoxOffer = parseBuildBoxOffer(draft.buildBoxBadgeText);
 
   useEffect(() => {
     setDraft(homepageSettings);
@@ -405,13 +408,13 @@ export function HomepageEditorTab() {
             <span className="w-10 h-10 rounded-lg overflow-hidden bg-[#DCFCE7] shrink-0">
               <SafeImage
                 src="/assets/build-your-box.png"
-                alt="Pick Any 3 @ ₹999"
+                alt={`Pick Any ${buildBoxOffer.quantity} @ ₹${buildBoxOffer.price.toLocaleString('en-IN')}`}
                 className="w-full h-full object-cover object-center"
               />
             </span>
             <span className="flex-1 min-w-0">
               <span className="block font-bold text-[#1D0B3B] truncate">
-                Pick Any 3 @ ₹999
+                Pick Any {buildBoxOffer.quantity} @ ₹{buildBoxOffer.price.toLocaleString('en-IN')}
               </span>
               <span className="block text-[10px] text-[#166534] font-semibold">
                 Special Offer Shortcut
@@ -503,6 +506,99 @@ export function HomepageEditorTab() {
             Leave blank to hide the badge.
           </p>
         </div>
+      </div>
+
+      {/* Separate Pick Any Offer Settings Section */}
+      <div className="rounded-2xl bg-white border border-[#DFD6FE] p-5 space-y-4">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h3 className="font-serif text-lg font-bold text-[#1D0B3B]">
+              Pick Any Offer Settings
+            </h3>
+            <p className="text-xs text-[#1D0B3B]/65 mt-1">
+              Set how many items shoppers pick and the total bundle price. Updates
+              the shortcut bubble, offer page heading, and floating Box Cart live.
+            </p>
+          </div>
+          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#DCFCE7] text-[#166534] text-xs font-extrabold whitespace-nowrap">
+            Live Preview: Pick Any {buildBoxOffer.quantity} @ ₹
+            {buildBoxOffer.price.toLocaleString('en-IN')}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-xl">
+          <div>
+            <label
+              htmlFor="pick-any-quantity"
+              className="block text-xs font-semibold text-[#1D0B3B] mb-1"
+            >
+              Number of Items (Pick Any)
+            </label>
+            <input
+              id="pick-any-quantity"
+              type="number"
+              min={1}
+              max={20}
+              value={buildBoxOffer.quantity}
+              onChange={(e) => {
+                const nextQty = Math.max(
+                  1,
+                  Math.min(20, Number.parseInt(e.target.value, 10) || 1)
+                );
+                setDraft((prev) => ({
+                  ...prev,
+                  buildBoxBadgeText: formatBuildBoxBadgeText(
+                    nextQty,
+                    buildBoxOffer.price
+                  ),
+                }));
+              }}
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F5FF] border border-[#C6B8FF] text-sm font-bold text-[#1D0B3B] tabular-nums"
+            />
+            <p className="text-[11px] text-[#1D0B3B]/60 mt-1">
+              Example: 2, 3, 4, or 5 items per box.
+            </p>
+          </div>
+
+          <div>
+            <label
+              htmlFor="pick-any-price"
+              className="block text-xs font-semibold text-[#1D0B3B] mb-1"
+            >
+              Offer Price (₹)
+            </label>
+            <input
+              id="pick-any-price"
+              type="number"
+              min={1}
+              step={1}
+              value={buildBoxOffer.price}
+              onChange={(e) => {
+                const nextPrice = Math.max(
+                  1,
+                  Number.parseInt(e.target.value, 10) || 1
+                );
+                setDraft((prev) => ({
+                  ...prev,
+                  buildBoxBadgeText: formatBuildBoxBadgeText(
+                    buildBoxOffer.quantity,
+                    nextPrice
+                  ),
+                }));
+              }}
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F5FF] border border-[#C6B8FF] text-sm font-bold text-[#1D0B3B] tabular-nums"
+            />
+            <p className="text-[11px] text-[#1D0B3B]/60 mt-1">
+              Saved badge format: <strong>{draft.buildBoxBadgeText || '—'}</strong>
+            </p>
+          </div>
+        </div>
+
+        <p className="text-[11px] text-[#166534] font-medium">
+          Click &ldquo;Save Homepage Changes&rdquo; below to publish your new Pick Any{' '}
+          {buildBoxOffer.quantity} @ ₹{buildBoxOffer.price.toLocaleString('en-IN')}{' '}
+          offer live to the storefront.
+        </p>
       </div>
 
       <div className="rounded-2xl bg-white border border-[#DFD6FE] p-5 space-y-4">
