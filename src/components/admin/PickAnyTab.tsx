@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Check, PackageCheck } from 'lucide-react';
+import { Check, Eye, EyeOff, PackageCheck } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import type { HomepageSettings } from '../../types/store';
 import {
@@ -14,6 +14,7 @@ export function PickAnyTab() {
   const { homepageSettings, products, updateHomepageSettings } = useStore();
   const [draft, setDraft] = useState<HomepageSettings>(homepageSettings);
   const [savedMsg, setSavedMsg] = useState('');
+  const [justSaved, setJustSaved] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
   const buildBoxOffer = parseBuildBoxOffer(draft.buildBoxBadgeText);
@@ -52,6 +53,40 @@ export function PickAnyTab() {
     });
   };
 
+  const triggerSavedAnimation = (message: string) => {
+    setSavedMsg(message);
+    setJustSaved(true);
+    window.setTimeout(() => {
+      setJustSaved(false);
+    }, 2400);
+    window.setTimeout(() => setSavedMsg(''), 3200);
+  };
+
+  const handleToggleDisplay = async () => {
+    setErrorMsg('');
+    const nextShown = draft.showPick3Shortcut === false;
+    const nextDraft: HomepageSettings = {
+      ...draft,
+      showPick3Shortcut: nextShown,
+    };
+    setDraft(nextDraft);
+    try {
+      await updateHomepageSettings({
+        ...nextDraft,
+        buildBoxProductIds: selectedBuildBoxProductIds,
+      });
+      triggerSavedAnimation(
+        nextShown
+          ? 'Pick Any is now displayed on your store!'
+          : 'Pick Any is now hidden from your store!'
+      );
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error ? err.message : 'Could not update visibility.'
+      );
+    }
+  };
+
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
@@ -71,8 +106,9 @@ export function PickAnyTab() {
       });
       setPickQtyInput(String(finalQty));
       setPickPriceInput(String(finalPrice));
-      setSavedMsg(`Pick Any ${finalQty} ₹${finalPrice.toLocaleString('en-IN')} saved live!`);
-      window.setTimeout(() => setSavedMsg(''), 3000);
+      triggerSavedAnimation(
+        `Pick Any ${finalQty} ₹${finalPrice.toLocaleString('en-IN')} saved live!`
+      );
     } catch (err) {
       setErrorMsg(
         err instanceof Error ? err.message : 'Could not save Pick Any settings.'
@@ -92,21 +128,59 @@ export function PickAnyTab() {
           </p>
         </div>
 
-        <button
-          type="submit"
-          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#1D0B3B] text-white text-xs font-bold hover:bg-[#3B1785] transition-colors cursor-pointer whitespace-nowrap self-start sm:self-auto"
-        >
-          <PackageCheck className="w-4 h-4" />
-          <span>Save Pick Any Changes</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+          <button
+            type="button"
+            onClick={() => void handleToggleDisplay()}
+            aria-pressed={draft.showPick3Shortcut !== false}
+            className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+              draft.showPick3Shortcut !== false
+                ? 'bg-[#DCFCE7] border-[#86EFAC] text-[#166534] hover:bg-[#BBF7D0]'
+                : 'bg-[#F3F4F6] border-[#D1D5DB] text-[#4B5563] hover:bg-[#E5E7EB]'
+            }`}
+          >
+            {draft.showPick3Shortcut !== false ? (
+              <>
+                <Eye className="w-4 h-4" />
+                <span>Displayed on Store</span>
+              </>
+            ) : (
+              <>
+                <EyeOff className="w-4 h-4" />
+                <span>Hidden (Removed)</span>
+              </>
+            )}
+          </button>
+
+          <button
+            type="submit"
+            className={`inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-white text-xs font-bold transition-all duration-200 cursor-pointer whitespace-nowrap ${
+              justSaved
+                ? 'bg-[#15803D] animate-saved-heart-pop shadow-md shadow-[#15803D]/25'
+                : 'bg-[#1D0B3B] hover:bg-[#3B1785]'
+            }`}
+          >
+            {justSaved ? (
+              <>
+                <Check className="w-4 h-4 animate-cart-tick-in" />
+                <span>Saved Live!</span>
+              </>
+            ) : (
+              <>
+                <PackageCheck className="w-4 h-4" />
+                <span>Save Pick Any Changes</span>
+              </>
+            )}
+          </button>
+        </div>
       </div>
 
       {savedMsg && (
         <div
           role="status"
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#DCFCE7] text-[#166534] text-xs font-semibold"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#DCFCE7] border border-[#86EFAC] text-[#166534] text-xs font-semibold animate-fade-slide-up"
         >
-          <Check className="w-4 h-4" />
+          <Check className="w-4 h-4 animate-cart-tick-in" />
           <span>{savedMsg}</span>
         </div>
       )}

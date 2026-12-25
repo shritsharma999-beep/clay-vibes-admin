@@ -80,8 +80,11 @@ export function OffersTab() {
       </div>
 
       {toast && (
-        <div className="rounded-xl bg-[#DCFCE7] border border-[#86EFAC] px-4 py-2.5 text-xs font-semibold text-[#166534] flex items-center gap-2">
-          <Check className="w-4 h-4 shrink-0" />
+        <div
+          role="status"
+          className="rounded-xl bg-[#DCFCE7] border border-[#86EFAC] px-4 py-2.5 text-xs font-semibold text-[#166534] flex items-center gap-2 animate-fade-slide-up shadow-sm"
+        >
+          <Check className="w-4 h-4 shrink-0 animate-cart-tick-in" />
           <span>{toast}</span>
         </div>
       )}
