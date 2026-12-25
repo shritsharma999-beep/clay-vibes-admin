@@ -6,18 +6,13 @@ export type PageRoute =
   | { page: 'product'; productId: string }
   | { page: 'bestsellers' }
   | { page: 'build-box' }
+  | { page: 'combos' }
   | { page: 'our-craft' }
   | { page: 'care-guide' }
-  | { page: 'track-orders' }
-  | { page: 'admin' };
+  | { page: 'track-orders' };
 
-export function parseHashRoute(hash: string, pathname = ''): PageRoute {
-  const normalizedPathname = pathname.replace(/\/+$/, '');
+export function parseHashRoute(hash: string, _pathname = ''): PageRoute {
   const cleaned = hash.replace(/^#/, '').trim();
-
-  if (normalizedPathname === '/admin') {
-    return { page: 'admin' };
-  }
 
   if (!cleaned || cleaned === '/' || cleaned === '/home') {
     return { page: 'home' };
@@ -25,10 +20,6 @@ export function parseHashRoute(hash: string, pathname = ''): PageRoute {
 
   const [pathPart, queryPart] = cleaned.split('?');
   const path = pathPart.startsWith('/') ? pathPart : `/${pathPart}`;
-
-  if (path === '/admin') {
-    return { page: 'admin' };
-  }
 
   if (path === '/shop') {
     if (queryPart) {
@@ -54,6 +45,10 @@ export function parseHashRoute(hash: string, pathname = ''): PageRoute {
 
   if (path === '/build-box') {
     return { page: 'build-box' };
+  }
+
+  if (path === '/combos') {
+    return { page: 'combos' };
   }
 
   if (path === '/our-craft') {
@@ -86,13 +81,13 @@ export function buildRouteHash(route: PageRoute): string {
       return '#/bestsellers';
     case 'build-box':
       return '#/build-box';
+    case 'combos':
+      return '#/combos';
     case 'our-craft':
       return '#/our-craft';
     case 'care-guide':
       return '#/care-guide';
     case 'track-orders':
       return '#/track-orders';
-    case 'admin':
-      return '#/admin';
   }
 }

@@ -57,6 +57,7 @@ export type AdminTabId =
   | 'categories'
   | 'offers'
   | 'pick-any'
+  | 'combos'
   | 'homepage';
 
 const IMG_HERO_ATELIER = '/src/assets/images/hero_clay_atelier_1797445434846.jpg';

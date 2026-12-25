@@ -4,6 +4,7 @@ import {
   Database,
   ExternalLink,
   FolderTree,
+  Layers,
   LayoutTemplate,
   LogOut,
   Menu,
@@ -16,10 +17,12 @@ import { useStore } from '../context/StoreContext';
 import type { AdminTabId } from '../types/store';
 import { isAdminAuthenticated, signOutAdmin } from '../lib/supabase';
 import { getBuildBoxProductIds } from '../utils/buildBoxProducts';
+import { isComboOffer, parseComboOffers } from '../utils/combos';
 import type { PageRoute } from '../utils/router';
 import { AdminLoginScreen } from './admin/AdminLoginScreen';
 import { AdminPasswordResetScreen } from './admin/AdminPasswordResetScreen';
 import { CategoriesTab } from './admin/CategoriesTab';
+import { CombosTab } from './admin/CombosTab';
 import { HomepageEditorTab } from './admin/HomepageEditorTab';
 import { InventoryTab } from './admin/InventoryTab';
 import { OffersTab } from './admin/OffersTab';
@@ -41,6 +44,7 @@ const NAV_ITEMS: Array<{
   { id: 'categories', label: 'Categories', Icon: FolderTree },
   { id: 'offers', label: 'Offers', Icon: Percent },
   { id: 'pick-any', label: 'Pick Any', Icon: PackageCheck },
+  { id: 'combos', label: 'Combos', Icon: Layers },
   { id: 'homepage', label: 'Homepage Editor', Icon: LayoutTemplate },
 ];
 
@@ -145,8 +149,9 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
     orders: orders.length,
     inventory: products.length,
     categories: categories.length,
-    offers: offers.filter((o) => o.active).length,
+    offers: offers.filter((o) => o.active && !isComboOffer(o)).length,
     'pick-any': getBuildBoxProductIds(homepageSettings.buildBoxProductIds, products).length,
+    combos: parseComboOffers(offers).length,
     homepage: null,
   };
 
@@ -302,6 +307,7 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
         {activeTab === 'categories' && <CategoriesTab />}
         {activeTab === 'offers' && <OffersTab />}
         {activeTab === 'pick-any' && <PickAnyTab />}
+        {activeTab === 'combos' && <CombosTab />}
         {activeTab === 'homepage' && <HomepageEditorTab />}
       </main>
 
