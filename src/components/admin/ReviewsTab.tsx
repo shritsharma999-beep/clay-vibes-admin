@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
+  BadgeCheck,
   Edit3,
   Eye,
   EyeOff,
   ImagePlus,
   Plus,
-  ShieldCheck,
   Star,
   Trash2,
   X,
@@ -23,7 +23,15 @@ import {
 import { SafeImage } from '../SafeImage';
 import { SmoothCheckIcon, SmoothSaveButton } from './SmoothSaveButton';
 
-const ACCENT_COLOR = '#8F3220';
+const STAR_COLOR = '#F59E0B';
+const VERIFIED_BLUE = '#2563EB';
+
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'C';
+  if (parts.length === 1) return parts[0].slice(0, 1).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
 
 export function ReviewsTab() {
   const { offers, saveOffer, deleteOffer } = useStore();
@@ -187,8 +195,8 @@ export function ReviewsTab() {
 
       {reviews.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-[#C6B8FF] bg-white p-10 text-center space-y-3">
-          <div className="w-12 h-12 rounded-2xl bg-[#F6F3FF] text-[#8F3220] flex items-center justify-center mx-auto">
-            <Star className="w-6 h-6 fill-[#8F3220]" />
+          <div className="w-12 h-12 rounded-2xl bg-[#FFFBEB] border border-[#FDE68A] text-[#F59E0B] flex items-center justify-center mx-auto">
+            <Star className="w-6 h-6 fill-[#F59E0B]" />
           </div>
           <p className="font-serif text-xl font-bold text-[#1D0B3B]">
             No Reviews Yet
@@ -203,34 +211,38 @@ export function ReviewsTab() {
           {reviews.map((review) => (
             <article
               key={review.id}
-              className={`rounded-2xl bg-[#F6F5F3] border p-5 flex flex-col justify-between gap-4 transition-all ${
+              className={`rounded-2xl bg-white border p-5 flex flex-col justify-between gap-4 transition-all ${
                 review.visible
-                  ? 'border-[#E6E2DC] shadow-sm'
-                  : 'border-dashed border-[#CFC9C0] opacity-65'
+                  ? 'border-[#E5E7EB] shadow-[0_2px_10px_rgba(15,23,42,0.04)]'
+                  : 'border-dashed border-[#CBD5E1] opacity-65'
               }`}
             >
               <div>
                 <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <h3 className="text-base font-bold text-[#1A1614] truncate">
-                      {review.authorName}
-                    </h3>
-                    <div className="mt-1 flex items-center flex-wrap gap-1.5 text-xs text-[#3C3530]">
-                      {review.verifiedBuyer && (
-                        <>
-                          <span className="inline-flex items-center gap-1 font-medium">
-                            <ShieldCheck
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-9 h-9 rounded-full bg-[#EFF6FF] border border-[#BFDBFE] text-[#1D4ED8] text-xs font-bold flex items-center justify-center shrink-0">
+                      {getInitials(review.authorName)}
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="text-[15px] font-bold text-[#0F172A] truncate">
+                        {review.authorName}
+                      </h3>
+                      <div className="mt-1 flex items-center flex-wrap gap-1.5 text-xs">
+                        {review.verifiedBuyer && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-[#EFF6FF] border border-[#BFDBFE] px-2 py-0.5 text-[10px] font-semibold text-[#1D4ED8]">
+                            <BadgeCheck
                               className="w-3.5 h-3.5 shrink-0"
-                              style={{ color: ACCENT_COLOR }}
+                              style={{ color: VERIFIED_BLUE }}
                             />
                             <span>Verified Buyer</span>
                           </span>
-                          {review.dateText && (
-                            <span className="text-[#8E867D]">•</span>
-                          )}
-                        </>
-                      )}
-                      {review.dateText && <span>{review.dateText}</span>}
+                        )}
+                        {review.dateText && (
+                          <span className="text-[11px] font-medium text-[#64748B]">
+                            {review.dateText}
+                          </span>
+                        )}
+                      </div>
                     </div>
                   </div>
                   <span
@@ -244,22 +256,25 @@ export function ReviewsTab() {
                   </span>
                 </div>
 
-                {/* Star Rating */}
+                {/* Yellow Star Rating */}
                 <div className="mt-3 flex items-center gap-1">
                   {[1, 2, 3, 4, 5].map((starNum) => (
                     <Star
                       key={starNum}
                       className="w-4 h-4"
                       style={{
-                        color: starNum <= review.rating ? ACCENT_COLOR : '#D6D1CB',
-                        fill: starNum <= review.rating ? ACCENT_COLOR : 'transparent',
+                        color: starNum <= review.rating ? STAR_COLOR : '#E2E8F0',
+                        fill: starNum <= review.rating ? STAR_COLOR : '#E2E8F0',
                       }}
                     />
                   ))}
+                  <span className="ml-1.5 text-[11px] font-semibold text-[#475569] tabular-nums">
+                    {review.rating}.0
+                  </span>
                 </div>
 
                 {/* Review Text */}
-                <p className="mt-3 text-xs leading-relaxed text-[#2D2724] line-clamp-3">
+                <p className="mt-3 text-xs leading-relaxed text-[#334155] line-clamp-3">
                   {review.text}
                 </p>
 
@@ -425,12 +440,12 @@ export function ReviewsTab() {
                             style={{
                               color:
                                 starNum <= editor.rating
-                                  ? ACCENT_COLOR
-                                  : '#D6D1CB',
+                                  ? STAR_COLOR
+                                  : '#E2E8F0',
                               fill:
                                 starNum <= editor.rating
-                                  ? ACCENT_COLOR
-                                  : 'transparent',
+                                  ? STAR_COLOR
+                                  : '#E2E8F0',
                             }}
                           />
                         </button>
@@ -450,7 +465,7 @@ export function ReviewsTab() {
                               : prev
                           )
                         }
-                        className="w-4 h-4 accent-[#8F3220] rounded"
+                        className="w-4 h-4 accent-[#2563EB] rounded"
                       />
                       <span>Verified Buyer badge</span>
                     </label>
@@ -542,53 +557,62 @@ export function ReviewsTab() {
                   <p className="text-[11px] font-bold uppercase tracking-wider text-[#1D0B3B]/50 mb-2">
                     Live Card Preview
                   </p>
-                  <div className="rounded-2xl bg-[#F6F5F3] border border-[#E6E2DC] p-4 max-w-sm">
-                    <p className="text-base font-bold text-[#1A1614]">
-                      {editor.authorName.trim() || 'Kavya'}
-                    </p>
-                    <div className="mt-0.5 flex items-center gap-1.5 text-xs text-[#3C3530]">
-                      {editor.verifiedBuyer && (
-                        <>
-                          <span className="inline-flex items-center gap-1">
-                            <ShieldCheck
-                              className="w-3.5 h-3.5"
-                              style={{ color: ACCENT_COLOR }}
-                            />
-                            <span>Verified Buyer</span>
-                          </span>
-                          {editor.dateText && (
-                            <span className="text-[#8E867D]">•</span>
+                  <div className="rounded-2xl bg-white border border-[#E5E7EB] shadow-[0_2px_10px_rgba(15,23,42,0.04)] p-4 max-w-sm">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="w-9 h-9 rounded-full bg-[#EFF6FF] border border-[#BFDBFE] text-[#1D4ED8] text-xs font-bold flex items-center justify-center shrink-0">
+                          {getInitials(editor.authorName.trim() || 'Kavya')}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-[15px] font-bold text-[#0F172A] truncate">
+                            {editor.authorName.trim() || 'Kavya'}
+                          </p>
+                          {editor.verifiedBuyer && (
+                            <span className="mt-0.5 inline-flex items-center gap-1 rounded-full bg-[#EFF6FF] border border-[#BFDBFE] px-2 py-0.5 text-[10px] font-semibold text-[#1D4ED8]">
+                              <BadgeCheck
+                                className="w-3.5 h-3.5"
+                                style={{ color: VERIFIED_BLUE }}
+                              />
+                              <span>Verified Buyer</span>
+                            </span>
                           )}
-                        </>
+                        </div>
+                      </div>
+                      {editor.dateText && (
+                        <span className="text-[11px] font-medium text-[#64748B] whitespace-nowrap pt-0.5">
+                          {editor.dateText}
+                        </span>
                       )}
-                      {editor.dateText && <span>{editor.dateText}</span>}
                     </div>
-                    <div className="mt-2.5 flex items-center gap-1">
+                    <div className="mt-3 flex items-center gap-1">
                       {[1, 2, 3, 4, 5].map((starNum) => (
                         <Star
                           key={starNum}
                           className="w-4 h-4"
                           style={{
                             color:
-                              starNum <= editor.rating ? ACCENT_COLOR : '#D6D1CB',
+                              starNum <= editor.rating ? STAR_COLOR : '#E2E8F0',
                             fill:
                               starNum <= editor.rating
-                                ? ACCENT_COLOR
-                                : 'transparent',
+                                ? STAR_COLOR
+                                : '#E2E8F0',
                           }}
                         />
                       ))}
+                      <span className="ml-1.5 text-[11px] font-semibold text-[#475569] tabular-nums">
+                        {editor.rating}.0
+                      </span>
                     </div>
-                    <p className="mt-2.5 text-xs leading-relaxed text-[#2D2724] line-clamp-3">
+                    <p className="mt-2.5 text-xs leading-relaxed text-[#334155] line-clamp-3">
                       {editor.text.trim() ||
                         'Very pleased with my purchase. The quality is good, looks elegant, and adds a beautiful character to my home.'}
                     </p>
                     {editor.images.length > 0 && (
-                      <div className="mt-3 flex items-center gap-2">
+                      <div className="mt-3 pt-2.5 border-t border-[#F1F5F9] flex items-center gap-2">
                         {editor.images.slice(0, 3).map((url, idx) => (
                           <div
                             key={`preview-img-${idx}`}
-                            className="w-16 h-16 rounded-xl overflow-hidden bg-white border border-[#E6E2DC]"
+                            className="w-16 h-16 rounded-xl overflow-hidden bg-[#F8FAFC] border border-[#E2E8F0]"
                           >
                             <SafeImage
                               src={url}
