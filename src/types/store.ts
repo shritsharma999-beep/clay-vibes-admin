@@ -56,6 +56,7 @@ export type AdminTabId =
   | 'inventory'
   | 'categories'
   | 'offers'
+  | 'coupons'
   | 'pick-any'
   | 'combos'
   | 'reviews'

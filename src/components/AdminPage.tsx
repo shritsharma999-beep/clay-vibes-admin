@@ -11,6 +11,7 @@ import {
   MessageSquareQuote,
   PackageCheck,
   Percent,
+  TicketPercent,
   Users,
   X,
 } from 'lucide-react';
@@ -19,6 +20,7 @@ import type { AdminTabId } from '../types/store';
 import { isAdminAuthenticated, signOutAdmin } from '../lib/supabase';
 import { getBuildBoxProductIds } from '../utils/buildBoxProducts';
 import { isComboOffer, parseComboOffers } from '../utils/combos';
+import { isCouponOffer, parseCouponsFromOffers } from '../utils/coupons';
 import { isReviewOffer, parseReviewsFromOffers } from '../utils/reviews';
 import { isSectionMetaOffer } from '../utils/sectionMeta';
 import type { PageRoute } from '../utils/router';
@@ -26,6 +28,7 @@ import { AdminLoginScreen } from './admin/AdminLoginScreen';
 import { AdminPasswordResetScreen } from './admin/AdminPasswordResetScreen';
 import { CategoriesTab } from './admin/CategoriesTab';
 import { CombosTab } from './admin/CombosTab';
+import { CouponsTab } from './admin/CouponsTab';
 import { HomepageEditorTab } from './admin/HomepageEditorTab';
 import { InventoryTab } from './admin/InventoryTab';
 import { OffersTab } from './admin/OffersTab';
@@ -47,6 +50,7 @@ const NAV_ITEMS: Array<{
   { id: 'inventory', label: 'Inventory', Icon: Boxes },
   { id: 'categories', label: 'Categories', Icon: FolderTree },
   { id: 'offers', label: 'Offers', Icon: Percent },
+  { id: 'coupons', label: 'Coupon Codes', Icon: TicketPercent },
   { id: 'pick-any', label: 'Pick Any', Icon: PackageCheck },
   { id: 'combos', label: 'Buy 1 Get 1', Icon: Layers },
   { id: 'reviews', label: 'Reviews', Icon: MessageSquareQuote },
@@ -159,8 +163,10 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
         o.active &&
         !isComboOffer(o) &&
         !isSectionMetaOffer(o) &&
-        !isReviewOffer(o)
+        !isReviewOffer(o) &&
+        !isCouponOffer(o)
     ).length,
+    coupons: parseCouponsFromOffers(offers).filter((c) => c.active).length,
     'pick-any': getBuildBoxProductIds(homepageSettings.buildBoxProductIds, products).length,
     combos: parseComboOffers(offers).length,
     reviews: parseReviewsFromOffers(offers).length,
@@ -318,6 +324,7 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
         {activeTab === 'inventory' && <InventoryTab />}
         {activeTab === 'categories' && <CategoriesTab />}
         {activeTab === 'offers' && <OffersTab />}
+        {activeTab === 'coupons' && <CouponsTab />}
         {activeTab === 'pick-any' && <PickAnyTab />}
         {activeTab === 'combos' && <CombosTab />}
         {activeTab === 'reviews' && <ReviewsTab />}

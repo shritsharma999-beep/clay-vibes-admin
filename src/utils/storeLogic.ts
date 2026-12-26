@@ -38,6 +38,12 @@ export interface CheckoutValidationResult {
   errors: Partial<Record<keyof CheckoutFormInput, string>>;
 }
 
+export function formatShortOrderId(orderId: string): string {
+  const cleaned = orderId.trim().replace(/^MA-/i, '').replace(/[^a-zA-Z0-9]/g, '');
+  if (cleaned.length <= 7) return cleaned.toUpperCase() || orderId.trim();
+  return cleaned.slice(0, 6).toUpperCase();
+}
+
 export function formatINR(amount: number): string {
   return `₹${Math.round(amount).toLocaleString('en-IN')}`;
 }
@@ -157,6 +163,8 @@ export function calculateCartSummary(items: CartItem[]): CartSummary {
 export interface WhatsAppOrderOptions {
   orderId?: string;
   originUrl?: string;
+  couponCode?: string;
+  couponDiscount?: number;
   customer?: {
     fullName?: string;
     phone?: string;
@@ -224,6 +232,11 @@ export function buildWhatsAppOrderUrl(
   });
 
   lines.push(`Subtotal: ${formatINR(summary.subtotal)}`);
+  if (options?.couponCode && options?.couponDiscount && options.couponDiscount > 0) {
+    lines.push(
+      `Coupon (${options.couponCode}): -${formatINR(options.couponDiscount)}`
+    );
+  }
   lines.push('Delivery: Free');
   lines.push(`*Total: ${formatINR(summary.total)}*`);
 
