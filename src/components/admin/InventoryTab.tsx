@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   Check,
+  Crop,
   Edit3,
   FolderTree,
   Palette,
@@ -28,6 +29,7 @@ import {
 } from '../../utils/storeLogic';
 import { SafeImage } from '../SafeImage';
 import { CategoriesTab } from './CategoriesTab';
+import { ProductImageCropModal } from './ProductImageCropModal';
 import { SmoothCheckIcon, SmoothSaveButton } from './SmoothSaveButton';
 
 interface ProductEditorState {
@@ -114,6 +116,14 @@ export function InventoryTab() {
   const [editor, setEditor] = useState<ProductEditorState | null>(null);
   const [categoryManagerOpen, setCategoryManagerOpen] = useState(false);
   const [uploadingTarget, setUploadingTarget] = useState<string | null>(null);
+  const [cropSession, setCropSession] = useState<{
+    mode: 'replace' | 'add';
+    index: number;
+    src: string;
+    fileName: string;
+    originalFile?: File;
+    isObjectUrl: boolean;
+  } | null>(null);
   const [uploadNotice, setUploadNotice] = useState('');
   const [formError, setFormError] = useState('');
   const [savedToast, setSavedToast] = useState('');
@@ -190,11 +200,52 @@ export function InventoryTab() {
     setEditor(toEditorState(product));
   };
 
+  const closeCropSession = () => {
+    setCropSession((prev) => {
+      if (prev?.isObjectUrl) URL.revokeObjectURL(prev.src);
+      return null;
+    });
+  };
+
+  const openCropSlot = (index: number) => {
+    if (!editor) return;
+    const src = editor.images[index];
+    if (!src) return;
+    setFormError('');
+    setCropSession({
+      mode: 'replace',
+      index,
+      src,
+      fileName: `${editor.id || 'product'}-image-${index + 1}.jpg`,
+      isObjectUrl: false,
+    });
+  };
+
   const handleReplaceGalleryImage = async (
     file: File | undefined,
-    index: number
+    index: number,
+    skipCrop = false
   ) => {
     if (!file || !editor) return;
+    if (!file.type.startsWith('image/')) {
+      setFormError('Please choose a valid image file (PNG, JPG, or WEBP).');
+      return;
+    }
+
+    if (!skipCrop) {
+      const objectUrl = URL.createObjectURL(file);
+      setFormError('');
+      setCropSession({
+        mode: 'replace',
+        index,
+        src: objectUrl,
+        fileName: file.name,
+        originalFile: file,
+        isObjectUrl: true,
+      });
+      return;
+    }
+
     setUploadingTarget(`slot-${index}`);
     setFormError('');
     try {
@@ -211,11 +262,39 @@ export function InventoryTab() {
       });
       setUploadNotice(
         storage === 'supabase'
-          ? 'Uploaded to Supabase Storage bucket.'
+          ? 'Uploaded cropped image to Supabase Storage bucket.'
           : 'Image preview ready (will upload to Supabase Storage once connected).'
       );
     } catch (err) {
       setFormError(err instanceof Error ? err.message : 'Failed to process image.');
+    } finally {
+      setUploadingTarget(null);
+    }
+  };
+
+  const handleAppendCroppedFile = async (file: File) => {
+    if (!editor) return;
+    setUploadingTarget('add-multiple');
+    setFormError('');
+    try {
+      const { url, storage } = await uploadStoreImage(file, 'products');
+      setEditor((prev) => {
+        if (!prev) return prev;
+        const nextImages = [...prev.images, url].slice(0, MAX_PRODUCT_IMAGES);
+        return {
+          ...prev,
+          images: nextImages,
+          primaryImage: nextImages[0] ?? DEFAULT_FALLBACK_IMG,
+          secondaryImage: nextImages[1] ?? nextImages[0] ?? DEFAULT_FALLBACK_IMG,
+        };
+      });
+      setUploadNotice(
+        storage === 'supabase'
+          ? 'Added cropped image to Supabase Storage.'
+          : 'Added cropped image preview.'
+      );
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : 'Failed to upload image.');
     } finally {
       setUploadingTarget(null);
     }
@@ -230,6 +309,22 @@ export function InventoryTab() {
     }
 
     const batch = Array.from(files).slice(0, remainingSlots);
+
+    if (batch.length === 1 && batch[0].type.startsWith('image/')) {
+      const single = batch[0];
+      const objectUrl = URL.createObjectURL(single);
+      setFormError('');
+      setCropSession({
+        mode: 'add',
+        index: editor.images.length,
+        src: objectUrl,
+        fileName: single.name,
+        originalFile: single,
+        isObjectUrl: true,
+      });
+      return;
+    }
+
     setUploadingTarget('add-multiple');
     setFormError('');
     try {
@@ -1268,20 +1363,31 @@ export function InventoryTab() {
                                 ? 'Hover #2'
                                 : `#${idx + 1}`}
                           </span>
-                          <button
-                            type="button"
-                            disabled={cannotRemove}
-                            onClick={() => handleRemoveGalleryImage(idx)}
-                            title={
-                              cannotRemove
-                                ? `Minimum ${MIN_PRODUCT_IMAGES} images required`
-                                : `Remove image ${idx + 1}`
-                            }
-                            aria-label={`Remove image ${idx + 1}`}
-                            className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-white/95 border border-[#FCA5A5] text-[#B91C1C] flex items-center justify-center hover:bg-[#FEE2E2] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-                          >
-                            <Trash2 className="w-3 h-3" />
-                          </button>
+                          <div className="absolute top-1.5 right-1.5 flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => openCropSlot(idx)}
+                              title={`Crop image ${idx + 1}`}
+                              aria-label={`Crop image ${idx + 1}`}
+                              className="w-6 h-6 rounded-full bg-white/95 border border-[#C6B8FF] text-[#3B1785] flex items-center justify-center hover:bg-[#3B1785] hover:text-white transition-colors cursor-pointer"
+                            >
+                              <Crop className="w-3 h-3" />
+                            </button>
+                            <button
+                              type="button"
+                              disabled={cannotRemove}
+                              onClick={() => handleRemoveGalleryImage(idx)}
+                              title={
+                                cannotRemove
+                                  ? `Minimum ${MIN_PRODUCT_IMAGES} images required`
+                                  : `Remove image ${idx + 1}`
+                              }
+                              aria-label={`Remove image ${idx + 1}`}
+                              className="w-6 h-6 rounded-full bg-white/95 border border-[#FCA5A5] text-[#B91C1C] flex items-center justify-center hover:bg-[#FEE2E2] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                            >
+                              <Trash2 className="w-3 h-3" />
+                            </button>
+                          </div>
                         </div>
 
                         <div className="flex flex-col gap-1.5">
@@ -1347,6 +1453,34 @@ export function InventoryTab() {
           </div>
         </div>,
         document.body
+      )}
+
+      {cropSession && (
+        <ProductImageCropModal
+          src={cropSession.src}
+          fileName={cropSession.fileName}
+          allowSkip={Boolean(cropSession.originalFile)}
+          onCancel={closeCropSession}
+          onSkip={() => {
+            const session = cropSession;
+            closeCropSession();
+            if (!session.originalFile) return;
+            if (session.mode === 'add') {
+              void handleAppendCroppedFile(session.originalFile);
+            } else {
+              void handleReplaceGalleryImage(session.originalFile, session.index, true);
+            }
+          }}
+          onConfirm={(croppedFile) => {
+            const session = cropSession;
+            closeCropSession();
+            if (session.mode === 'add') {
+              void handleAppendCroppedFile(croppedFile);
+            } else {
+              void handleReplaceGalleryImage(croppedFile, session.index, true);
+            }
+          }}
+        />
       )}
     </div>
   );
